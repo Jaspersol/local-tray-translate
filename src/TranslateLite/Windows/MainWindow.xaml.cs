@@ -34,10 +34,22 @@ public partial class MainWindow : Window
         if (string.IsNullOrWhiteSpace(query))
         {
             ResultsList.ItemsSource = null;
+            ResultsHint.Visibility = Visibility.Visible;
+            ResultsHint.Text = "输入单词或短语，按 Enter 开始查询";
             return;
         }
 
-        ResultsList.ItemsSource = await _dictionary.LookupAsync(query);
+        var results = await _dictionary.LookupAsync(query);
+        ResultsList.ItemsSource = results;
+        if (results.Count == 0)
+        {
+            ResultsHint.Text = $"没有找到「{query}」的词典条目。";
+            ResultsHint.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            ResultsHint.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void OnUserDictionaryClick(object sender, RoutedEventArgs e)

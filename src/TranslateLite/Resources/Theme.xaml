@@ -11,7 +11,7 @@
   <!-- Text: softened, but still comfortably legible -->
   <SolidColorBrush x:Key="BrushTextPrimary" Color="#2C3644" />
   <SolidColorBrush x:Key="BrushTextSecondary" Color="#5B6676" />
-  <SolidColorBrush x:Key="BrushTextMuted" Color="#8B95A3" />
+  <SolidColorBrush x:Key="BrushTextMuted" Color="#68737F" />
   <SolidColorBrush x:Key="BrushTextOnAccent" Color="#FFFFFF" />
 
   <!-- Translucent glass surfaces -->
@@ -217,6 +217,7 @@
   <Style x:Key="Hint" TargetType="TextBlock">
     <Setter Property="FontSize" Value="12.5" />
     <Setter Property="Foreground" Value="{StaticResource BrushTextMuted}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
 
   <Style x:Key="FieldLabel" TargetType="TextBlock">

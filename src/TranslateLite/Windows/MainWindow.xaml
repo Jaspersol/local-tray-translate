@@ -31,7 +31,8 @@
               Style="{StaticResource PrimaryButton}"
               MinWidth="84"
               Margin="12,0,0,0"
-              Click="OnLookupClicked" />
+              Click="OnLookupClicked"
+              IsDefault="True" />
       <TextBox x:Name="QueryBox"
                Style="{StaticResource SearchBox}"
                Margin="0"
@@ -41,46 +42,53 @@
     <ContentControl Grid.Row="2"
                     Style="{StaticResource GlassPanel}"
                     Padding="24,20">
-      <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <ItemsControl x:Name="ResultsList">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Border BorderBrush="{StaticResource BrushDivider}"
-                      BorderThickness="0,0,0,1"
-                      Padding="0,16">
-                <StackPanel>
-                  <DockPanel>
-                    <TextBox Text="{Binding Word, Mode=OneWay}"
-                             FontSize="18"
-                             FontWeight="SemiBold"
+      <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <ItemsControl x:Name="ResultsList">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{StaticResource BrushDivider}"
+                        BorderThickness="0,0,0,1"
+                        Padding="0,16">
+                  <StackPanel>
+                    <DockPanel>
+                      <TextBox Text="{Binding Word, Mode=OneWay}"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource BrushTextPrimary}"
+                               Style="{StaticResource ResultText}" />
+                      <TextBox Text="{Binding Phonetic, Mode=OneWay}"
+                               FontSize="13"
+                               Foreground="{StaticResource BrushTextMuted}"
+                               Margin="10,4,0,0"
+                               Style="{StaticResource ResultText}" />
+                    </DockPanel>
+                    <TextBox Text="{Binding Translation, Mode=OneWay}"
+                             FontSize="15"
                              Foreground="{StaticResource BrushTextPrimary}"
+                             Margin="0,8,0,0"
                              Style="{StaticResource ResultText}" />
-                    <TextBox Text="{Binding Phonetic, Mode=OneWay}"
-                             FontSize="13"
+                    <TextBox Text="{Binding Definition, Mode=OneWay}"
+                             Foreground="{StaticResource BrushTextSecondary}"
+                             Margin="0,4,0,0"
+                             Style="{StaticResource ResultText}" />
+                    <TextBox Text="{Binding Example, Mode=OneWay}"
                              Foreground="{StaticResource BrushTextMuted}"
-                             Margin="10,4,0,0"
+                             FontStyle="Italic"
+                             Margin="0,6,0,0"
                              Style="{StaticResource ResultText}" />
-                  </DockPanel>
-                  <TextBox Text="{Binding Translation, Mode=OneWay}"
-                           FontSize="15"
-                           Foreground="{StaticResource BrushTextPrimary}"
-                           Margin="0,8,0,0"
-                           Style="{StaticResource ResultText}" />
-                  <TextBox Text="{Binding Definition, Mode=OneWay}"
-                           Foreground="{StaticResource BrushTextSecondary}"
-                           Margin="0,4,0,0"
-                           Style="{StaticResource ResultText}" />
-                  <TextBox Text="{Binding Example, Mode=OneWay}"
-                           Foreground="{StaticResource BrushTextMuted}"
-                           FontStyle="Italic"
-                           Margin="0,6,0,0"
-                           Style="{StaticResource ResultText}" />
-                </StackPanel>
-              </Border>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </ScrollViewer>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <TextBlock x:Name="ResultsHint"
+                   Text="输入单词或短语，按 Enter 开始查询"
+                   Style="{StaticResource Hint}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+      </Grid>
     </ContentControl>
   </Grid>
 </Window>

@@ -20,7 +20,8 @@
               Style="{StaticResource PrimaryButton}"
               Width="60"
               Margin="12,0,0,0"
-              Click="OnQueryClicked" />
+              Click="OnQueryClicked"
+              IsDefault="True" />
       <TextBox x:Name="QueryBox"
                Style="{StaticResource SearchBox}"
                FontSize="16"
