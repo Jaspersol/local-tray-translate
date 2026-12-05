@@ -41,7 +41,7 @@
     </DockPanel>
 
     <TextBlock Grid.Row="1"
-               Text="点击行可编辑，Enter 保存，Esc 取消"
+               Text="双击行可编辑，Enter 保存，Esc 取消"
                Style="{StaticResource Hint}"
                Margin="4,0,0,12" />
 
@@ -51,8 +51,8 @@
           <GridViewColumn Header="词条" Width="130" DisplayMemberBinding="{Binding Word}" />
           <GridViewColumn Header="翻译" Width="190" DisplayMemberBinding="{Binding Translation}" />
           <GridViewColumn Header="释义" Width="170" DisplayMemberBinding="{Binding Definition}" />
-          <GridViewColumn Header="标签" Width="100" DisplayMemberBinding="{Binding TagsJson}" />
-          <GridViewColumn Header="更新时间" Width="110" DisplayMemberBinding="{Binding UpdatedAt}" />
+          <GridViewColumn Header="标签" Width="110" DisplayMemberBinding="{Binding TagsDisplay}" />
+          <GridViewColumn Header="更新时间" Width="130" DisplayMemberBinding="{Binding UpdatedAtDisplay}" />
         </GridView>
       </ListView.View>
     </ListView>

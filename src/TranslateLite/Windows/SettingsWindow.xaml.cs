@@ -9,6 +9,15 @@ namespace TranslateLite.Windows;
 /// <summary>设置窗口：捕获 Ctrl/Alt/Shift/Win 组合键，并管理开机自启等常规项；确认后回传给调用方保存。</summary>
 public partial class SettingsWindow : Window
 {
+    private enum UpdateStatusKind
+    {
+        Neutral,
+        Info,
+        Success,
+        Warning,
+        Error
+    }
+
     // MOD_ALT / MOD_CONTROL / MOD_SHIFT / MOD_WIN：user32!RegisterHotKey 的 fsModifiers 位掩码，
     // 取值必须与 Win32 一致——HotkeyService 会把 HotkeyConfig.Modifiers 原样透传给该 API。
     private const uint ModifierAlt = 0x0001;
@@ -249,7 +258,7 @@ public partial class SettingsWindow : Window
         CheckUpdateButton.IsEnabled = false;
         CheckUpdateButton.Content = "检查中…";
         HideUpdateDetails();
-        ShowUpdateStatus("正在检查更新…", false);
+        ShowUpdateStatus("正在检查更新…", UpdateStatusKind.Neutral);
         try
         {
             _updateInfo = await _updateService.CheckAsync();
@@ -258,7 +267,7 @@ public partial class SettingsWindow : Window
         catch (Exception exception)
         {
             _updateInfo = null;
-            ShowUpdateStatus(exception.Message, true);
+            ShowUpdateStatus(exception.Message, UpdateStatusKind.Error);
         }
         finally
         {
@@ -283,7 +292,7 @@ public partial class SettingsWindow : Window
         UpdateProgressBar.Visibility = Visibility.Visible;
         UpdateProgressBar.IsIndeterminate = true;
         UpdateProgressBar.Value = 0;
-        ShowUpdateStatus("正在下载更新包…", false);
+        ShowUpdateStatus("正在下载更新包…", UpdateStatusKind.Neutral);
 
         var progress = new Progress<UpdateProgress>(report =>
         {
@@ -303,7 +312,7 @@ public partial class SettingsWindow : Window
         {
             await _updateService.InstallLatestAsync(progress,
                 () => System.Windows.Application.Current.Shutdown());
-            ShowUpdateStatus("下载完成，正在安装并重启应用…", false);
+            ShowUpdateStatus("下载完成，正在安装并重启应用…", UpdateStatusKind.Success);
         }
         catch (Exception exception)
         {
@@ -313,7 +322,7 @@ public partial class SettingsWindow : Window
             InstallButton.Content = "下载并安装";
             ReleasePageButton.IsEnabled = true;
             UpdateProgressBar.Visibility = Visibility.Collapsed;
-            ShowUpdateStatus(exception.Message + " 也可直接从 GitHub Release 页面手动下载。", true);
+            ShowUpdateStatus(exception.Message + " 也可直接从 GitHub Release 页面手动下载。", UpdateStatusKind.Error);
         }
     }
 
@@ -330,7 +339,7 @@ public partial class SettingsWindow : Window
         }
         catch (Exception exception)
         {
-            ShowUpdateStatus(exception.Message, true);
+            ShowUpdateStatus(exception.Message, UpdateStatusKind.Error);
         }
     }
 
@@ -347,7 +356,7 @@ public partial class SettingsWindow : Window
         UpdateBox.Visibility = Visibility.Visible;
         if (!info.HasUpdate)
         {
-            ShowUpdateStatus($"当前已是最新版本 v{info.CurrentVersion}", false);
+            ShowUpdateStatus($"当前已是最新版本 v{info.CurrentVersion}", UpdateStatusKind.Success);
             return;
         }
 
@@ -356,11 +365,11 @@ public partial class SettingsWindow : Window
         {
             ShowUpdateStatus(
                 $"发现新版本 v{info.LatestVersion} {channel}，但缺少可用的更新包或校验值，请前往 GitHub 手动下载。",
-                true);
+                UpdateStatusKind.Warning);
         }
         else
         {
-            ShowUpdateStatus($"发现新版本 v{info.LatestVersion} {channel}", false);
+            ShowUpdateStatus($"发现新版本 v{info.LatestVersion} {channel}", UpdateStatusKind.Info);
         }
 
         if (!string.IsNullOrWhiteSpace(info.Notes))
@@ -377,12 +386,21 @@ public partial class SettingsWindow : Window
         AssetSizeText.Text = info.AssetSize is { } size && size > 0 ? FormatSize(size) : "";
     }
 
-    private void ShowUpdateStatus(string text, bool isError)
+    private void ShowUpdateStatus(string text, UpdateStatusKind kind)
     {
         UpdateBox.Visibility = Visibility.Visible;
         UpdateStatusText.Text = text;
-        UpdateStatusText.SetResourceReference(TextBlock.ForegroundProperty,
-            isError ? "BrushDanger" : "BrushTextPrimary");
+        var (foreground, background, border) = kind switch
+        {
+            UpdateStatusKind.Info => ("BrushInfo", "BrushInfoSoft", "BrushInfo"),
+            UpdateStatusKind.Success => ("BrushSuccess", "BrushSuccessSoft", "BrushSuccess"),
+            UpdateStatusKind.Warning => ("BrushWarning", "BrushWarningSoft", "BrushWarning"),
+            UpdateStatusKind.Error => ("BrushDanger", "BrushDangerSoft", "BrushDanger"),
+            _ => ("BrushTextPrimary", "BrushSurfaceSunken", "BrushBorder")
+        };
+        UpdateStatusText.SetResourceReference(TextBlock.ForegroundProperty, foreground);
+        UpdateBox.SetResourceReference(Border.BackgroundProperty, background);
+        UpdateBox.SetResourceReference(Border.BorderBrushProperty, border);
     }
 
     private void HideUpdateDetails()

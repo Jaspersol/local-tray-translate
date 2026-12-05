@@ -11,7 +11,7 @@
   <!-- Text: softened, but still comfortably legible -->
   <SolidColorBrush x:Key="BrushTextPrimary" Color="#2C3644" />
   <SolidColorBrush x:Key="BrushTextSecondary" Color="#5B6676" />
-  <SolidColorBrush x:Key="BrushTextMuted" Color="#68737F" />
+  <SolidColorBrush x:Key="BrushTextMuted" Color="#5F6A76" />
   <SolidColorBrush x:Key="BrushTextOnAccent" Color="#FFFFFF" />
 
   <!-- Translucent glass surfaces -->
@@ -23,7 +23,7 @@
   <SolidColorBrush x:Key="BrushCanvas" Color="#F0F3F8" />
   <!-- Input fields need a readable edge; panels intentionally do not -->
   <SolidColorBrush x:Key="BrushFieldFill" Color="#C6F4F8FC" />
-  <SolidColorBrush x:Key="BrushFieldStroke" Color="#64768A80" />
+  <SolidColorBrush x:Key="BrushFieldStroke" Color="#BF546478" />
 
   <!-- Hairline edges: bright top highlight fading to a soft dark bottom -->
   <LinearGradientBrush x:Key="GlassStroke" StartPoint="0,0" EndPoint="0,1">
@@ -35,17 +35,25 @@
   <SolidColorBrush x:Key="BrushBorderStrong" Color="#383C4A5E" />
   <SolidColorBrush x:Key="BrushDivider" Color="#2A3C4A5E" />
 
-  <!-- Restrained accent: muted slate blue -->
-  <SolidColorBrush x:Key="BrushAccent" Color="#5B7A9E" />
-  <SolidColorBrush x:Key="BrushAccentHover" Color="#4F6D90" />
-  <SolidColorBrush x:Key="BrushAccentPressed" Color="#456080" />
-  <SolidColorBrush x:Key="BrushAccentSoft" Color="#2A6E8FB0" />
-  <SolidColorBrush x:Key="BrushSelection" Color="#306E8FB0" />
-  <SolidColorBrush x:Key="BrushAccentGlow" Color="#406E8FB0" />
+  <!-- Restrained accent: muted slate blue, deep enough for white button text -->
+  <SolidColorBrush x:Key="BrushAccent" Color="#46658C" />
+  <SolidColorBrush x:Key="BrushAccentHover" Color="#3D5A80" />
+  <SolidColorBrush x:Key="BrushAccentPressed" Color="#354F72" />
+  <SolidColorBrush x:Key="BrushAccentSoft" Color="#406E8FB0" />
+  <SolidColorBrush x:Key="BrushSelection" Color="#4D6E8FB0" />
+  <SolidColorBrush x:Key="BrushAccentGlow" Color="#6646658C" />
 
-  <!-- Danger, desaturated -->
-  <SolidColorBrush x:Key="BrushDanger" Color="#B4676B" />
-  <SolidColorBrush x:Key="BrushDangerSoft" Color="#22B4676B" />
+  <!-- Danger, desaturated but AA-legible on glass and on its own soft fill -->
+  <SolidColorBrush x:Key="BrushDanger" Color="#9E464C" />
+  <SolidColorBrush x:Key="BrushDangerSoft" Color="#229E464C" />
+
+  <!-- Status roles: success / warning / info, same muted family as the accent -->
+  <SolidColorBrush x:Key="BrushSuccess" Color="#356B46" />
+  <SolidColorBrush x:Key="BrushSuccessSoft" Color="#22356B46" />
+  <SolidColorBrush x:Key="BrushWarning" Color="#7D5713" />
+  <SolidColorBrush x:Key="BrushWarningSoft" Color="#227D5713" />
+  <SolidColorBrush x:Key="BrushInfo" Color="#375F8A" />
+  <SolidColorBrush x:Key="BrushInfoSoft" Color="#22375F8A" />
 
   <!-- Scrollbar -->
   <SolidColorBrush x:Key="BrushScrollThumb" Color="#305A6676" />
@@ -181,7 +189,7 @@
       <Setter.Value>
         <ControlTemplate>
           <Border Margin="-3"
-                  BorderBrush="{StaticResource BrushAccentGlow}"
+                  BorderBrush="{StaticResource BrushAccent}"
                   BorderThickness="1.5"
                   CornerRadius="9"
                   SnapsToDevicePixels="True" />
@@ -628,14 +636,24 @@
                   Margin="4,2"
                   Padding="{TemplateBinding Padding}"
                   SnapsToDevicePixels="True">
-            <ContentPresenter />
+            <Grid>
+              <Border x:Name="SelectedMark"
+                      Width="3"
+                      HorizontalAlignment="Left"
+                      Margin="-8,0,0,0"
+                      CornerRadius="1.5"
+                      Background="{StaticResource BrushAccent}"
+                      Visibility="Collapsed" />
+              <ContentPresenter />
+            </Grid>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsHighlighted" Value="True">
               <Setter TargetName="Bd" Property="Background" Value="{StaticResource BrushSurfaceAlt}" />
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{StaticResource BrushAccentSoft}" />
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource BrushSelection}" />
+              <Setter TargetName="SelectedMark" Property="Visibility" Value="Visible" />
               <Setter Property="Foreground" Value="{StaticResource BrushAccentHover}" />
             </Trigger>
           </ControlTemplate.Triggers>
@@ -747,17 +765,34 @@
                   CornerRadius="9"
                   Padding="{TemplateBinding Padding}"
                   SnapsToDevicePixels="True">
-            <GridViewRowPresenter Columns="{TemplateBinding GridView.ColumnCollection}"
-                                  Content="{TemplateBinding Content}"
-                                  SnapsToDevicePixels="True" />
+            <Grid>
+              <Border x:Name="SelectedMark"
+                      Width="3"
+                      HorizontalAlignment="Left"
+                      Margin="-6,1,0,1"
+                      CornerRadius="1.5"
+                      Background="{StaticResource BrushAccent}"
+                      Visibility="Collapsed" />
+              <GridViewRowPresenter Columns="{TemplateBinding GridView.ColumnCollection}"
+                                    Content="{TemplateBinding Content}"
+                                    SnapsToDevicePixels="True" />
+            </Grid>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bd" Property="Background" Value="{StaticResource BrushSurfaceAlt}" />
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{StaticResource BrushAccentSoft}" />
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource BrushSelection}" />
+              <Setter TargetName="SelectedMark" Property="Visibility" Value="Visible" />
             </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsSelected" Value="True" />
+                <Condition Property="IsMouseOver" Value="True" />
+              </MultiTrigger.Conditions>
+              <Setter TargetName="Bd" Property="Background" Value="{StaticResource BrushSelection}" />
+            </MultiTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -890,6 +925,32 @@
   </Style>
 
   <!-- ==================== ToolTip ==================== -->
+  <Style TargetType="ProgressBar">
+    <Setter Property="Height" Value="6" />
+    <Setter Property="Background" Value="{StaticResource BrushSurfaceSunken}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource BrushAccent}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Border Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="3"
+                  SnapsToDevicePixels="True">
+            <Grid>
+              <Rectangle x:Name="PART_Track" />
+              <Decorator x:Name="PART_Indicator" HorizontalAlignment="Left">
+                <Border Background="{TemplateBinding Foreground}" CornerRadius="2.5" />
+              </Decorator>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <Style TargetType="ToolTip">
     <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
     <Setter Property="FontSize" Value="12.5" />
